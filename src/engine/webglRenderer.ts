@@ -1105,9 +1105,10 @@ export class Live2DWebGLRenderer {
 
   public async loadRig(
     manifest: RigManifest,
-    renderConfig: CharacterRenderConfig = DEFAULT_RENDER_CONFIG
+    renderConfig: CharacterRenderConfig = DEFAULT_RENDER_CONFIG,
+    signal?: AbortSignal
   ): Promise<void> {
-    if (this.contextLost) return;
+    if (this.contextLost || this.disposed || signal?.aborted) return;
     const gl = this.gl;
     const version = ++this.loadVersion;
     const cacheKey = this.getRigCacheKey(manifest);
@@ -1124,7 +1125,9 @@ export class Live2DWebGLRenderer {
 
     const sorted = [...manifest.parts].sort((a, b) => a.zIndex - b.zIndex);
     const images = await Promise.all(sorted.map((p) => loadImage(p.src)));
-    if (this.disposed || this.contextLost || version !== this.loadVersion) return;
+    // A newer selection can still be fetching its manifest. In that window
+    // loadVersion alone cannot tell that this image batch was cancelled.
+    if (signal?.aborted || this.disposed || this.contextLost || version !== this.loadVersion) return;
 
     const recheckIdx = this.rigCache.findIndex((c) => c.key === cacheKey);
     if (recheckIdx >= 0) {
@@ -2926,7 +2929,7 @@ export class Live2DWebGLRenderer {
         this.setStencilTest(false);
       }
 
-      // Anime Pass 2: Translucent "透眉 & 透眼" Over-Bangs Pass (runs ONCE after the last drawn bangs strand!)
+      // Anime Pass 2: Translucent "see-through brows & eyes" Over-Bangs Pass (runs ONCE after the last drawn bangs strand!)
       if (
         bangsPlan.overBangsTriggerPartId !== null &&
         part.meta.id === bangsPlan.overBangsTriggerPartId

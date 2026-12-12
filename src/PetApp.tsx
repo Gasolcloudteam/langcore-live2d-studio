@@ -33,6 +33,7 @@ import { Live2DPhysicsEngine } from './engine/physics';
 import { Live2DWebGLRenderer } from './engine/webglRenderer';
 import { applyFaceTrackingParams, AudioLipSyncAnalyzer, WebcamFaceTracker } from './engine/faceTracker';
 import { AgentDriverEngine } from './engine/agentDriver';
+import { applyCursorLook } from './stage/castCore';
 import { PetBridgeSocket } from './bridge/petBridgeClient';
 import { useI18n } from './i18n/translations';
 
@@ -799,13 +800,7 @@ export function PetApp() {
             cursorTargetRef.current.y,
             cAlpha
           );
-          const cx = cursorSmoothRef.current.x;
-          const cy = cursorSmoothRef.current.y;
-
-          working.ParamAngleX = cx * 24;
-          working.ParamAngleY = cy * 18;
-          working.ParamEyeBallX = cx * 0.88;
-          working.ParamEyeBallY = cy * 0.75;
+          applyCursorLook(working, cursorSmoothRef.current.x, cursorSmoothRef.current.y);
         }
       }
 
