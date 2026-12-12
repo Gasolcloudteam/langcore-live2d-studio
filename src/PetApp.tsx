@@ -31,7 +31,7 @@ import {
 } from './types/petBridge';
 import { Live2DPhysicsEngine } from './engine/physics';
 import { Live2DWebGLRenderer } from './engine/webglRenderer';
-import { AudioLipSyncAnalyzer, WebcamFaceTracker } from './engine/faceTracker';
+import { applyFaceTrackingParams, AudioLipSyncAnalyzer, WebcamFaceTracker } from './engine/faceTracker';
 import { AgentDriverEngine } from './engine/agentDriver';
 import { PetBridgeSocket } from './bridge/petBridgeClient';
 import { useI18n } from './i18n/translations';
@@ -752,7 +752,7 @@ export function PetApp() {
         if (tracked && tel.faceDetected) {
           allowAutoBlink = false;
           faceApplied = true;
-          Object.assign(working, tracked);
+          applyFaceTrackingParams(working, tracked);
         }
         telemetryAccum += dt;
         if (telemetryAccum >= 0.066) {
@@ -1003,7 +1003,7 @@ export function PetApp() {
         onPointerUp={handleResizePointerUp}
         onPointerCancel={handleResizePointerUp}
         onLostPointerCapture={handleResizePointerUp}
-        title={t.petResizeHint}
+        data-tooltip={t.petResizeHint}
         className={`fixed bottom-1.5 right-1.5 z-30 w-4 h-4 rounded flex items-end justify-end p-0.5 cursor-nwse-resize transition-opacity duration-200 ${
           showResizeGrip ? 'opacity-65 hover:opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
